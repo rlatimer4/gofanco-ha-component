@@ -1,6 +1,4 @@
 """The Gofanco HDMI Matrix integration."""
-import asyncio
-import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
@@ -14,8 +12,6 @@ from homeassistant.core import HomeAssistant
 from .api import GofancoMatrixAPI
 from .const import DOMAIN
 from .coordinator import GofancoMatrixDataUpdateCoordinator
-
-_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SELECT]
 
@@ -33,9 +29,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
 
-    # Drain any in-flight device request before HA exits. Abandoning a
-    # request mid-conversation hangs or RSTs the device's single-threaded
-    # web server, which is what crashed it on HA restarts/updates.
+    # Finish the active TCP exchange before Home Assistant exits.
     async def _async_on_hass_stop(event) -> None:
         await api.async_shutdown()
 

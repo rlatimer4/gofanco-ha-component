@@ -32,11 +32,11 @@ This integration polls the device to get the current status of all inputs and ou
 ### Method 2: Manual Installation
 
 1.  Download the latest release from the [Releases page](https://github.com/rlatimer4/gofanco-ha-component/releases).
-2.  Unzip the file and copy the `hdmi_matrix_switcher` folder into your Home Assistant `custom_components` directory. Your final directory structure should look like this:
+2.  Unzip the file and copy the `gofanco_hdmi_matrix` folder into your Home Assistant `custom_components` directory. Your final directory structure should look like this:
     ```
     └── ...
     └── custom_components/
-        └── hdmi_matrix_switcher/
+        └── gofanco_hdmi_matrix/
             ├── __init__.py
             ├── select.py
             ├── manifest.json
@@ -80,9 +80,17 @@ The easiest way to control your matrix is by adding the `select` entities to you
 
 ## Troubleshooting
 
-This integration uses a `command_line` approach with `curl` to communicate with the device. This is intentional and necessary because these specific HDMI matrix devices use a non-standard, outdated `HTTP/0.9` protocol for their API.
+The integration opens a local TCP connection to the matrix on port 80. It reads JSON directly because some devices omit standard HTTP response headers. No external command-line tools are required.
 
-Modern web libraries, including those used by Home Assistant's standard `rest` components, will reject these responses as invalid. Using `curl` with the `--http0.9` flag allows us to reliably communicate with the device. If you are having issues, it is likely a network problem between your Home Assistant instance and the matrix.
+Home Assistant polls every five minutes. Changes made with the front panel or web UI can take that long to appear. A change made in Home Assistant sends one command and checks the routing three seconds later. All four selectors share that result.
+
+After failed polls, the integration marks the selectors unavailable and increases the polling interval to 10, 20, 40 and then 60 minutes. A successful response restores the five-minute interval. After manually rebooting a switch, reload the integration to check it immediately.
+
+These measures reduce traffic. If the physical switch still freezes, temporarily disable the integration for longer than the usual time between freezes and check whether the front panel remains responsive.
+
+## Development
+
+With Home Assistant Core installed, run `python -m unittest discover -s tests -v` from the repository root. The tests use a local simulator and require no physical switch.
 
 ## Contributing
 

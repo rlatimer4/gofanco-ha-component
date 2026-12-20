@@ -9,7 +9,8 @@ CONF_NAME = "name"
 # Default values
 DEFAULT_NAME = "Gofanco HDMI Matrix"
 DEFAULT_PORT = 80
-UPDATE_INTERVAL = 30  # seconds — increased from 10 to reduce connection load on device
+UPDATE_INTERVAL = 300  # seconds
+MAX_UPDATE_INTERVAL = 3600  # seconds
 
 # API endpoints
 API_ENDPOINT = "/inform.cgi"
